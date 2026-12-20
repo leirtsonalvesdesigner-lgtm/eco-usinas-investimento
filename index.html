@@ -335,6 +335,26 @@ form.card{border-color:rgba(184,212,65,.22)}
 .quote footer::before{display:none}
 .quote img{width:48px;height:48px;border-radius:50%;object-fit:cover}
 .quote b{display:block;font-weight:600}.quote small{color:var(--mute)}
+.quote{display:flex;flex-direction:column;position:relative}
+.quote footer{margin-top:auto;padding-top:24px}
+.qvid{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/10;margin-bottom:22px;background:#111}
+.qvid video{width:100%;height:100%;object-fit:cover}
+/* modelo vazio (só estrutura) */
+.quote.skel{border-style:dashed;border-color:rgba(184,212,65,.35);min-height:360px}
+.ph-tag{position:absolute;top:16px;right:16px;font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--bg);background:var(--g);padding:5px 10px;border-radius:999px;font-weight:600}
+.ph-quote{font-family:var(--display);font-size:3.4rem;line-height:.6;color:var(--g);margin:8px 0 18px}
+.ph-vid{display:grid;place-items:center;align-content:center;gap:12px;background:repeating-linear-gradient(135deg,#1c1b21 0 14px,#211f26 14px 28px);border:1px dashed rgba(255,255,255,.12)}
+.ph-vid .play{width:58px;height:58px;border-radius:50%;background:var(--g);position:relative;box-shadow:0 10px 30px -8px rgba(184,212,65,.6)}
+.ph-vid .play::after{content:"";position:absolute;left:23px;top:18px;border-left:16px solid var(--bg);border-top:11px solid transparent;border-bottom:11px solid transparent}
+.ph-vid small{font-size:.75rem;color:var(--mute)}
+.ph-lines{display:grid;gap:10px}
+.ph-lines i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,#2b2a31,#38373f,#2b2a31);background-size:200% 100%;animation:shim 1.8s linear infinite}
+@keyframes shim{to{background-position:-200% 0}}
+.ph-note{display:block;margin-top:14px;font-size:.74rem;color:var(--dim)}
+.ph-av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:1px dashed rgba(184,212,65,.5);color:var(--g)}
+.ph-av svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5}
+.ph-name{color:var(--mute)}
+#depoimentos.is-preview .h2::after{content:"Pré-visualização da estrutura · visitantes não veem esta seção até haver depoimentos reais";display:block;margin-top:14px;font-family:Poppins;font-weight:400;font-size:.8rem;letter-spacing:0;color:var(--g)}
 .spec{display:flex;align-items:center;gap:18px;margin-top:30px;padding:18px 22px;border:1px solid rgba(184,212,65,.25);border-radius:20px;background:rgba(184,212,65,.05);max-width:460px}
 .spec img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--g)}
 .spec b{display:block;font-family:var(--display);font-weight:800;font-size:1.1rem}.spec small{color:var(--mute)}
@@ -730,13 +750,24 @@ $("#form").addEventListener("submit",e=>{
 const REAL={
   especialista:null,   // ex.: {nome:"Nome Sobrenome", cargo:"Especialista em usinas de investimento", foto:"img/especialista.webp"}
   usinas:[],           // ex.: [{foto:"img/obra-1.webp", legenda:"Usina de 1 MWp · Carinhanha-BA"}]
-  depoimentos:[],      // ex.: [{texto:"...", nome:"Nome", detalhe:"Investidor · Bom Jesus da Lapa", foto:"img/dep-1.webp"}]
+  depoimentos:[],      // ex.: [{texto:"...", nome:"Nome", detalhe:"Investidor · Bom Jesus da Lapa", foto:"img/dep-1.webp", video:"video/dep-1.mp4"}]  (foto e vídeo opcionais)
   empresa:""           // ex.: "E-CO Broker LTDA · CNPJ 00.000.000/0001-00 · Rua ..., Carinhanha-BA"
 };
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 if(REAL.especialista){const e=REAL.especialista;$("#spec").innerHTML=`<img src="${esc(e.foto)}" alt="${esc(e.nome)}"><div><b>${esc(e.nome)}</b><small>${esc(e.cargo||"")}</small></div>`;$("#spec").hidden=false}
 if(REAL.usinas.length){$("#gallery").innerHTML=REAL.usinas.map(u=>`<figure class="a" data-a="up"><img src="${esc(u.foto)}" alt="${esc(u.legenda||"Usina E-CO")}" loading="lazy"><figcaption>${esc(u.legenda||"")}</figcaption></figure>`).join("");$("#obras").hidden=false}
-if(REAL.depoimentos.length){$("#quotes").innerHTML=REAL.depoimentos.map(d=>`<blockquote class="quote a" data-a="up"><p>${esc(d.texto)}</p><footer>${d.foto?`<img src="${esc(d.foto)}" alt="">`:""}<div><b>${esc(d.nome)}</b><small>${esc(d.detalhe||"")}</small></div></footer></blockquote>`).join("");$("#depoimentos").hidden=false}
+/* depoimento: cartão de texto, com vídeo opcional em cima */
+const quoteCard=d=>`<blockquote class="quote a" data-a="up">${d.video?`<div class="qvid"><video src="${esc(d.video)}" ${d.foto?`poster="${esc(d.foto)}"`:""} controls playsinline preload="none"></video></div>`:""}<p>${esc(d.texto)}</p><footer>${d.foto&&!d.video?`<img src="${esc(d.foto)}" alt="">`:""}<div><b>${esc(d.nome)}</b><small>${esc(d.detalhe||"")}</small></div></footer></blockquote>`;
+/* modelo vazio: mostra só a estrutura, sem nenhum texto de cliente. Aparece apenas no computador
+   de trabalho (localhost) ou no link com ?estrutura — visitantes comuns não veem. */
+const skel=video=>`<div class="quote skel a" data-a="up"><span class="ph-tag">Espaço reservado</span>
+  ${video?`<div class="qvid ph-vid"><span class="play"></span><small>Vídeo do cliente (opcional)</small></div>`:`<span class="ph-quote">“</span>`}
+  <div class="ph-lines"><i></i><i></i><i style="width:62%"></i></div>
+  <small class="ph-note">Texto do depoimento do cliente · 2 a 3 frases</small>
+  <footer><span class="ph-av"><svg><use href="#i-user"/></svg></span><div><b class="ph-name">Nome do cliente</b><small>Perfil · Cidade</small></div></footer></div>`;
+const preview=location.hostname==="localhost"||location.hostname==="127.0.0.1"||new URLSearchParams(location.search).has("estrutura");
+if(REAL.depoimentos.length){$("#quotes").innerHTML=REAL.depoimentos.map(quoteCard).join("");$("#depoimentos").hidden=false}
+else if(preview){$("#quotes").innerHTML=skel(false)+skel(true)+skel(false);$("#depoimentos").hidden=false;$("#depoimentos").classList.add("is-preview")}
 if(REAL.empresa){$("#empresa").textContent=REAL.empresa;$("#empresa").hidden=false}
 
 /* títulos palavra por palavra */
