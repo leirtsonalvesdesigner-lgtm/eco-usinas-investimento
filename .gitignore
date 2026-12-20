@@ -1,0 +1,10 @@
+# arquivos internos de trabalho (não vão para o site público)
+.claude/
+PROMPTS-MIDIAS.md
+ferramentas/
+referencias/
+entrega-site.md
+
+# não usados pela página
+fonts/Gilroy-Black.ttf
+img/usina-poster.webp
