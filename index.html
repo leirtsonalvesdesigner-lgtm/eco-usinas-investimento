@@ -708,7 +708,7 @@ fetch("frames/manifest.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(m
   for(let i=0;i<seqN;i++)if(!order.includes(i))order.push(i);
   let q=0;const next=()=>{if(q>=order.length)return;const i=order[q++];const im=new Image();im.decoding="async";
     /* decodifica a imagem fora da hora da rolagem; só depois ela pode ser desenhada (evita travadinhas) */
-    im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{im.ready=1;if(i===0)stage.classList.add("has-seq");lastDrawn=-1;next()})};im.onerror=next;im.src=url(i);frames[i]=im};
+    im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{im.ready=1;if(i===0)stage.classList.add("has-seq");lastDrawn=-1;next()})};im.onerror=()=>{if(!im.retry){im.retry=1;setTimeout(()=>{im.src=url(i)+"?r=1"},1200)}else next()};im.src=url(i);frames[i]=im};
   for(let c=0;c<4;c++)next();   // 4 downloads em paralelo, do mais importante ao resto
 }).catch(()=>{});
 
